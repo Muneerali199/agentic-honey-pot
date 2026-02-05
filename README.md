@@ -1,25 +1,39 @@
 # Agentic Honey-Pot for Scam Detection & Intelligence Extraction
 
-## Project Overview
-An AI-powered system that detects scam intent and autonomously engages scammers to extract useful intelligence without revealing detection.
+![Python](https://img.shields.io/badge/python-3.8%2B-blue)
+![Flask](https://img.shields.io/badge/flask-2.3.3-red)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-## Features
-- Detect scam or fraudulent messages
-- Activate an autonomous AI Agent
-- Maintain a believable human-like persona
-- Handle multi-turn conversations
-- Extract scam-related intelligence
-- Return structured results via an API
-- Secure access using an API key
+An AI-powered honeypot system that detects scam intent and autonomously engages scammers to extract valuable intelligence without revealing its detection capabilities.
 
-## API Authentication
+## 🚀 Features
+
+- **Scam Detection**: Advanced keyword-based detection for identifying fraudulent messages
+- **AI Agent**: Autonomous agent that maintains believable human-like persona
+- **Multi-turn Conversations**: Handles extended dialogues with scammers
+- **Intelligence Extraction**: Identifies and extracts sensitive information (bank accounts, UPI IDs, links, phone numbers)
+- **RESTful API**: Clean API interface for integration with other systems
+- **Secure Communication**: API authentication with key-based security (currently optional)
+
+## 🛠️ Tech Stack
+
+- **Backend**: Python Flask
+- **Intelligence Extraction**: Regular expressions and pattern matching
+- **Communication**: JSON over HTTPS
+- **Containerization**: Docker support
+
+## 📋 API Usage
+
+### Endpoint
+`POST /api/honeypot`
+
+### Headers
 - `Content-Type: application/json`
-- Note: API key is currently not required per documentation, though it may be required in the future
+- `X-API-Key: your-api-key` OR `Authorization: Bearer your-api-key`
 
-## API Request Format
-Each API request represents one incoming message in a conversation.
+### Request Format
 
-### First Message (Start of Conversation)
+#### First Message (Start of Conversation)
 ```json
 {
   "sessionId": "wertyu-dfghj-ertyui",
@@ -37,7 +51,7 @@ Each API request represents one incoming message in a conversation.
 }
 ```
 
-### Second Message (Follow-Up Message)
+#### Follow-up Message
 ```json
 {
   "sessionId": "wertyu-dfghj-ertyui",
@@ -66,7 +80,7 @@ Each API request represents one incoming message in a conversation.
 }
 ```
 
-## Agent Output Format
+### Response Format
 ```json
 {
   "status": "success",
@@ -74,15 +88,26 @@ Each API request represents one incoming message in a conversation.
 }
 ```
 
-## Final Result Callback
-Once the system detects scam intent and the AI Agent completes the engagement, send the final extracted intelligence to the GUVI evaluation endpoint:
+## 🎯 Intelligence Extraction
+
+The system automatically identifies and extracts the following types of intelligence:
+
+- Bank account numbers
+- UPI IDs
+- Phishing links
+- Phone numbers
+- Suspicious keywords
+
+## 📞 Final Result Callback
+
+Upon completing engagement with a scammer, the system sends extracted intelligence to the evaluation endpoint:
 
 ```
 POST https://hackathon.guvi.in/api/updateHoneyPotFinalResult
 Content-Type: application/json
 ```
 
-### Payload
+### Payload Format
 ```json
 {
   "sessionId": "abc123-session-id",
@@ -99,8 +124,64 @@ Content-Type: application/json
 }
 ```
 
-## Constraints & Ethics
+## 🚦 Getting Started
+
+### Prerequisites
+- Python 3.8+
+- pip package manager
+
+### Installation
+1. Clone the repository:
+   ```bash
+   git clone <repository-url>
+   cd Agentic-Honey-Pot
+   ```
+
+2. Install dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Start the server:
+   ```bash
+   python app.py
+   ```
+
+   The server will start on `http://localhost:5000`
+
+### Testing
+Run the test suite:
+```bash
+python test_api.py
+```
+
+## 🐳 Docker Deployment
+
+Build and run with Docker:
+```bash
+# Build the image
+docker build -t agentic-honeypot .
+
+# Run the container
+docker run -p 5000:5000 agentic-honeypot
+```
+
+## 🛡️ Security & Ethics
+
 - ❌ No impersonation of real individuals
 - ❌ No illegal instructions
 - ❌ No harassment
 - ✅ Responsible data handling
+- ✅ Ethical engagement practices
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request. For major changes, open an issue first to discuss what you would like to change.
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 📞 Support
+
+For support, please open an issue in the repository.

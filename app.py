@@ -4,11 +4,18 @@ import requests
 import re
 from datetime import datetime
 from collections import defaultdict
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 app = Flask(__name__)
 
 # Configuration
-API_KEY = os.environ.get('HONEY_POT_API_KEY', 'your-secret-api-key')
+from dotenv import dotenv_values
+config = dotenv_values(".env")  # Load variables from .env file specifically
+API_KEY = config.get('HONEY_POT_API_KEY', os.environ.get('HONEY_POT_API_KEY', 'your-default-api-key'))
+print(f"DEBUG: Loaded API_KEY = {API_KEY}")  # Debug print
 GUVI_CALLBACK_URL = "https://hackathon.guvi.in/api/updateHoneyPotFinalResult"
 
 # Simple scam detection keywords
@@ -121,7 +128,18 @@ def send_final_result(session_id, scam_detected, total_messages, intelligence_ex
 
 @app.route('/api/honeypot', methods=['POST'])
 def honeypot_endpoint():
-    # Note: API key is currently not required per documentation
+    # Check for API key in header
+    api_key = request.headers.get('X-API-Key') or request.headers.get('Authorization')
+    
+    # For Authorization header, extract the key if it follows Bearer format
+    if api_key and api_key.startswith('Bearer '):
+        api_key = api_key[7:]
+    elif api_key and api_key.startswith('ApiKey '):
+        api_key = api_key[7:]
+    
+    if not api_key or api_key != API_KEY:
+        return jsonify({"error": "Invalid or missing API key"}), 401
+    
     # Validate request body
     if not request.is_json:
         return jsonify({"error": "Request must be JSON"}), 400
@@ -226,4 +244,5 @@ def health_check():
     return jsonify({"status": "healthy"}), 200
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=True, host='0.0.0.0', port=port)

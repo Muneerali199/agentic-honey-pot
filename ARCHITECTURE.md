@@ -1,73 +1,51 @@
-# Agentic Honey-Pot Architecture Documentation
+# System Architecture
 
-## System Components
+## Component Overview
 
-### 1. API Gateway
-- Handles incoming requests with authentication
-- Validates request format and required fields
-- Routes messages to appropriate handlers
+The Agentic Honey-Pot system is built with a modular architecture consisting of the following components:
 
-### 2. Scam Detection Engine
-- Uses keyword-based detection for initial identification
-- Analyzes message content for scam indicators
-- Maintains a configurable list of scam keywords
+### 1. API Layer
+- Flask-based REST API
+- Request validation and routing
+- JSON response formatting
 
-### 3. Conversation Manager
-- Tracks conversation history per session
-- Manages multi-turn dialogues
-- Stores all exchanges for analysis
+### 2. Business Logic Layer
+- Scam detection algorithms
+- Conversation management
+- Response generation
+- Intelligence extraction
 
-### 4. Intelligence Extractor
-- Identifies and extracts sensitive information:
-  - Bank account numbers
-  - UPI IDs
-  - Phishing links
-  - Phone numbers
-  - Suspicious keywords
-- Uses regex patterns for extraction
+### 3. Data Management Layer
+- In-memory session storage
+- Conversation history tracking
+- Intelligence aggregation
 
-### 5. Response Generator
-- Creates human-like responses to engage scammers
-- Adapts responses based on message content
-- Maintains believable persona
-
-### 6. GUVI Callback Handler
-- Sends final intelligence results to evaluation endpoint
-- Formats data according to required schema
-- Handles callback errors gracefully
+### 4. External Integration Layer
+- GUVI callback endpoint communication
+- Error handling for external services
 
 ## Data Flow
 
-1. Incoming message arrives at `/api/honeypot` endpoint
-2. Authentication verified with x-api-key header
-3. Message validated for required fields
-4. Conversation history updated
-5. Scam detection performed on message content
-6. If scam detected:
-   - Response generated to engage scammer
-   - Response added to conversation history
-   - Intelligence extracted from all messages
-7. If conversation threshold reached:
-   - Final intelligence sent to GUVI endpoint
-8. Response returned to caller
+```
+Incoming Message → Validation → Scam Detection → Intelligence Extraction → Response Generation → Reply
+```
 
-## Security Considerations
+## Key Classes
 
-- API key authentication is currently not required but may be implemented in the future
-- Input validation to prevent injection attacks
-- Rate limiting should be implemented in production
-- Sensitive data handling follows ethical guidelines
+### IntelligenceExtractor
+Handles extraction of sensitive information from messages using regex patterns.
 
-## Scalability Notes
+### ConversationManager
+Manages conversation state and history per session ID.
 
-- Session data stored in-memory (consider Redis for production)
-- Stateless design allows horizontal scaling
-- GUVI callback should be resilient to failures
-- Logging implemented for monitoring and debugging
+## Scalability Considerations
 
-## Error Handling
+- Current implementation uses in-memory storage (suitable for demo purposes)
+- For production, consider implementing Redis or database-backed session storage
+- The system is designed to be horizontally scalable
 
-- Invalid API keys return 401 Unauthorized
-- Malformed requests return 400 Bad Request
-- Internal errors return 500 Server Error
-- GUVI callback failures logged but don't affect main flow
+## Security Model
+
+- API authentication (currently optional)
+- Input sanitization
+- Ethical engagement guidelines enforcement
