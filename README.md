@@ -31,6 +31,10 @@ An AI-powered honeypot system that detects scam intent and autonomously engages 
 - `Content-Type: application/json`
 - `X-API-Key: your-api-key` OR `Authorization: Bearer your-api-key`
 
+### API Key
+The default API key is: `sk-agentic-honey-pot-2026-final-key`
+For production deployments, set your own API key as an environment variable: `HONEY_POT_API_KEY`
+
 ### Request Format
 
 #### First Message (Start of Conversation)
@@ -130,7 +134,7 @@ Content-Type: application/json
 - Python 3.8+
 - pip package manager
 
-### Installation
+### Local Installation
 1. Clone the repository:
    ```bash
    git clone <repository-url>
@@ -148,6 +152,12 @@ Content-Type: application/json
    ```
 
    The server will start on `http://localhost:5000`
+
+### Vercel Deployment
+1. Install Vercel CLI: `npm i -g vercel`
+2. Login to Vercel: `vercel login`
+3. Prepare your project (already done in this repo)
+4. Deploy: `vercel --prod`
 
 ### Testing
 Run the test suite:

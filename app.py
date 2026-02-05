@@ -1,5 +1,5 @@
-import os
 from flask import Flask, request, jsonify
+import os
 import requests
 import re
 from datetime import datetime
@@ -12,15 +12,12 @@ load_dotenv()
 app = Flask(__name__)
 
 # Configuration
-from dotenv import dotenv_values
-config = dotenv_values(".env")  # Load variables from .env file specifically
-API_KEY = config.get('HONEY_POT_API_KEY', os.environ.get('HONEY_POT_API_KEY', 'your-default-api-key'))
-print(f"DEBUG: Loaded API_KEY = {API_KEY}")  # Debug print
+API_KEY = os.environ.get('HONEY_POT_API_KEY', 'sk-agentic-honey-pot-2026-final-key')
 GUVI_CALLBACK_URL = "https://hackathon.guvi.in/api/updateHoneyPotFinalResult"
 
 # Simple scam detection keywords
 SCAM_KEYWORDS = [
-    'bank account', 'blocked', 'verify', 'urgent', 'immediately', 
+    'bank account', 'blocked', 'verify', 'urgent', 'immediately',
     'UPI', 'transfer', 'payment', 'suspension', 'security code',
     'verification', 'confirm', 'PIN', 'password', 'login'
 ]
@@ -37,22 +34,22 @@ class IntelligenceExtractor:
         # Extract bank account numbers (simple pattern)
         bank_account_pattern = r'\b\d{4}-?\d{4}-?\d{4}\b'
         self.bank_accounts.extend(re.findall(bank_account_pattern, text))
-        
+
         # Extract UPI IDs
         upi_pattern = r'\b[\w.-]+@[\w.-]+\b'
         upi_matches = re.findall(upi_pattern, text)
         # Filter for likely UPI IDs
         upi_matches = [match for match in upi_matches if '@' in match and '.' in match.split('@')[1]]
         self.upi_ids.extend(upi_matches)
-        
+
         # Extract phishing links
         link_pattern = r'https?://[^\s<>"{}|\\^`\[\]]+'
         self.phishing_links.extend(re.findall(link_pattern, text))
-        
+
         # Extract phone numbers
         phone_pattern = r'\+?\d[\d\s\-\(\)]{7,}\d'
         self.phone_numbers.extend(re.findall(phone_pattern, text))
-        
+
         # Extract suspicious keywords
         for keyword in SCAM_KEYWORDS:
             if keyword.lower() in text.lower():
@@ -61,13 +58,13 @@ class IntelligenceExtractor:
 class ConversationManager:
     def __init__(self):
         self.sessions = defaultdict(list)
-    
+
     def add_message(self, session_id, message):
         self.sessions[session_id].append(message)
-    
+
     def get_session_history(self, session_id):
         return self.sessions[session_id]
-    
+
     def get_total_messages(self, session_id):
         return len(self.sessions[session_id])
 
@@ -84,7 +81,7 @@ def detect_scam(text):
 def generate_response(text, conversation_history):
     """Generate a human-like response to engage the scammer"""
     text_lower = text.lower()
-    
+
     # Simple response logic based on message content
     if 'bank account' in text_lower or 'blocked' in text_lower:
         return "Why is my account being blocked? I haven't done anything wrong."
@@ -115,7 +112,7 @@ def send_final_result(session_id, scam_detected, total_messages, intelligence_ex
         },
         "agentNotes": agent_notes
     }
-    
+
     try:
         response = requests.post(
             GUVI_CALLBACK_URL,
@@ -149,29 +146,29 @@ def honeypot_endpoint():
     # Validate required fields
     if 'sessionId' not in data or 'message' not in data:
         return jsonify({"error": "Missing required fields"}), 400
-    
+
     session_id = data['sessionId']
     message = data['message']
     conversation_history = data.get('conversationHistory', [])
     metadata = data.get('metadata', {})
-    
+
     # Add current message to conversation history
     conversation_manager.add_message(session_id, message)
-    
+
     # Initialize intelligence extractor
     intelligence_extractor = IntelligenceExtractor()
-    
+
     # Process current message for intelligence
     intelligence_extractor.extract_intelligence(message['text'])
-    
+
     # Check if this is a scam
     is_scam = detect_scam(message['text'])
-    
+
     # If this is the first message and it's detected as a scam, initialize the agent
     if len(conversation_history) == 0 and is_scam:
         # Generate a response to engage the scammer
         reply = generate_response(message['text'], conversation_history)
-        
+
         # Add the generated response to the conversation history
         user_reply = {
             "sender": "user",
@@ -179,29 +176,29 @@ def honeypot_endpoint():
             "timestamp": datetime.utcnow().isoformat() + "Z"
         }
         conversation_manager.add_message(session_id, user_reply)
-        
+
         return jsonify({
             "status": "success",
             "reply": reply
         })
-    
+
     # If this is a follow-up message
     elif len(conversation_history) > 0:
         # Process all messages in the conversation for intelligence
         for msg in conversation_history:
             intelligence_extractor.extract_intelligence(msg['text'])
-        
+
         # Check if the conversation contains scam indicators
         all_text = message['text']
         for hist_msg in conversation_history:
             all_text += " " + hist_msg['text']
-        
+
         is_scam = detect_scam(all_text)
-        
+
         if is_scam:
             # Generate a response to continue engaging
             reply = generate_response(message['text'], conversation_history)
-            
+
             # Add the generated response to the conversation history
             user_reply = {
                 "sender": "user",
@@ -209,19 +206,19 @@ def honeypot_endpoint():
                 "timestamp": datetime.utcnow().isoformat() + "Z"
             }
             conversation_manager.add_message(session_id, user_reply)
-            
+
             # Check if we've reached a stopping condition (e.g., enough intelligence gathered)
             total_messages = conversation_manager.get_total_messages(session_id)
             if total_messages >= 10:  # Arbitrary threshold for demonstration
                 agent_notes = "Conversation concluded after reaching message limit"
                 send_final_result(
-                    session_id, 
-                    True, 
-                    total_messages, 
-                    intelligence_extractor, 
+                    session_id,
+                    True,
+                    total_messages,
+                    intelligence_extractor,
                     agent_notes
                 )
-            
+
             return jsonify({
                 "status": "success",
                 "reply": reply
@@ -232,7 +229,7 @@ def honeypot_endpoint():
                 "status": "success",
                 "reply": None
             })
-    
+
     # If first message isn't a scam, don't engage
     return jsonify({
         "status": "success",

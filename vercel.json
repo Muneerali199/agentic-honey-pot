@@ -1,15 +1,25 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "app.py",
-      "use": "@vercel/python"
+  "functions": {
+    "api/honeypot.py": {
+      "runtime": "@vercel/python@3.1.0"
+    },
+    "api/health.py": {
+      "runtime": "@vercel/python@3.1.0"
     }
-  ],
+  },
   "routes": [
     {
-      "src": "/(.*)",
-      "dest": "app.py"
+      "src": "/api/honeypot",
+      "dest": "/api/honeypot.py"
+    },
+    {
+      "src": "/health",
+      "dest": "/api/health.py"
+    },
+    {
+      "src": "/",
+      "dest": "/api/honeypot.py"
     }
   ]
 }
